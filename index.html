@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; media-src data:; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>大学英语 III · 听写与阅读</title>
+<link rel="stylesheet" href="style.css">
+<header><div><b>EN / III　大学英语</b><span id="save">本地答题</span><time id="clock">00:00</time></div></header>
+<main>
+<div class="hero"><small>QUIZ　 /　 PRACTICE</small><h1>听写与阅读</h1>
+<p>选择本机的练习文件。音频、答案和自查笔记均留在浏览器中。</p>
+<label class="btn">选择练习文件<input id="file" type="file" accept=".json,.html,.htm" hidden></label>
+<p class="muted">支持原版与全文版 HTML，或配套题库 JSON。重新打开时，选择相同文件可恢复本机进度。</p>
+<div id="notice" role="alert"></div></div>
+<div id="workspace" hidden>
+<div class="toolbar"><strong id="title"></strong><button id="reset" class="light">重新作答</button></div>
+<nav id="tabs"></nav>
+<div id="sections"></div>
+<div id="review" hidden>
+<div class="toolbar"><h2>错误自查</h2><button id="export">导出 JSON</button></div>
+<p id="summary"></p>
+<div id="scores"></div>
+<div class="filters"><select id="scope" aria-label="选择部分"><option value="all">所有已交卷部分</option></select>
+<select id="filter" aria-label="筛选题目"><option value="wrong">全部错空</option><option value="pending">待标注错空</option><option value="all">全部空（含答对）</option><option value="marked">已标注</option></select>
+<button id="apply" class="light">刷新列表</button></div>
+<p class="muted">每空可选多个原因，也可只写备注。导出包含已交卷部分的全部空，不含音频。筛选后可刷新列表移除已处理项。</p>
+<div id="rows"></div>
+<button id="bottom">导出 JSON</button>
+</div></div>
+</main>
+<script src="app.js"></script><script src="review.js"></script></html>
+

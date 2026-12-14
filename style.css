@@ -1,0 +1,49 @@
+*{box-sizing:border-box}
+body{margin:0;color:#16364a;background:#f3f6f6;font:16px/1.65 "Segoe UI","Microsoft YaHei",sans-serif}
+main,header div{max-width:1040px;margin:auto;padding:0 22px}
+main{padding-bottom:90px}
+header{background:#133347;color:white;position:sticky;top:0;z-index:3}
+header div,.toolbar,.filters,nav,.choices,#scores,.judge{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header div{height:58px;flex-wrap:nowrap}
+#save{margin-left:auto;font-size:13px;color:#cde5df}
+time{font:bold 19px monospace;color:#93f7d8}
+.hero,article,.item{background:white;border:1px solid #dae4e4;border-radius:16px;margin-top:20px;padding:clamp(16px,3vw,32px)}
+.hero{margin-top:7vh;border-top:4px solid #047462}
+.loaded .hero{margin-top:15px;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.loaded .hero p,.loaded .hero small,.loaded h1{display:none}
+.loaded .hero:before{content:"练习文件";font-weight:bold}
+h1,h2,h3,p{margin:8px 0 14px}
+h1{font-size:34px}
+small{color:#006c5f;font-weight:700;letter-spacing:1.5px}
+.muted,#summary{color:#4a6676;font-size:14px}
+#notice,.miss{color:#a03920;overflow-wrap:anywhere}
+.toolbar{justify-content:space-between;margin:18px 0 10px}
+button,.btn,select{font:inherit;cursor:pointer;background:#066e61;border:none;padding:9px 16px;border-radius:9px;color:white;display:inline-block}
+.light,nav button,select{color:#17495a;background:#e2ecee}
+button:hover,.btn:hover{filter:brightness(.94)}
+button:disabled{opacity:.6;cursor:default}
+.active{background:#133347;color:white}
+.passage{font:20px/2.25 Georgia,serif;white-space:pre-line;overflow-wrap:anywhere}
+input,textarea{border:1px solid #c4d6da;background:#f5fafa;color:#143449;padding:7px;font:17px Arial,sans-serif;border-radius:5px;width:155px;max-width:100%}
+input:focus,textarea:focus{outline:2px solid #008474}
+input::placeholder{font-size:13px;color:#547482}
+.pair{white-space:nowrap}
+.letter{width:45px;margin-right:5px}
+.mark{font: bold 13px Arial;color:#006b60;margin-right:5px}
+.ok,.selected{background:#d7f4e9;color:#085a46}
+.bad{background:#ffe7db;border-color:#bf5428}
+.player,.bank,.filters{position:sticky;top:58px;z-index:1;background:white;padding:10px 0;border-bottom:1px solid #d5e1e3}
+.player{display:flex;align-items:center;gap:12px}
+progress{accent-color:#066e61;flex:1;min-width:40px}
+audio{width:100%}
+.bank{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));font:16px/1.8 Georgia;background:#e3f2ef;padding:10px}
+.filters{background:#f3f6f6}
+#scores div{flex:1;min-width:160px;background:#133347;color:white;padding:12px 18px;border-radius:12px}
+#scores strong{display:block;font-size:21px;color:#a6f1da}
+.item{margin:13px 0;padding:20px}
+.choices{gap:7px;margin:12px 0}
+.choices button{padding:5px 10px;font-size:14px}
+.judge{overflow-wrap:anywhere}
+.judge b{color:#046c57}
+textarea{width:100%;font-size:15px;resize:vertical}
+@media(max-width:600px){main,header div{padding-left:12px;padding-right:12px}header div{font-size:13px}time{font-size:15px}#save{font-size:11px}.filters,.bank{position:static}button,select{padding:8px;font-size:14px}.passage{font-size:18px}input{width:131px}.toolbar strong{overflow-wrap:anywhere}}
