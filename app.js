@@ -66,6 +66,10 @@ function fresh(name){return {name,startedAt:null,seconds:0,answers:{},notes:{},s
 $('file').onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
   e.target.value='';
+  history.replaceState(null,'',location.pathname);
+  await loadQuiz(f);
+};
+async function loadQuiz(f){
   try{
     const raw=await f.text(),parsed=decode(raw);
     const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw));
@@ -186,3 +190,19 @@ $('reset').onclick=()=>{
   if(players.some(a=>!a.paused))return alert('请先结束播放。');
   state=fresh(state.name);render();
 };
+
+async function openPublished(){
+  const version=new URLSearchParams(location.search).get('quiz');
+  const name=version==='full'?'Quiz-1215-Full.html':version==='short'?'Quiz-1215.html':null;
+  if(!name)return;
+  $('file').disabled=true;
+  $('notice').textContent='正在加载题目和录音…';
+  try{
+    const res=await fetch('./'+name);
+    if(!res.ok)throw Error();
+    await loadQuiz({name,text:()=>res.text()});
+  }catch{
+    $('notice').textContent='加载失败，请检查网络后重试。';
+  }finally{$('file').disabled=false}
+}
+window.addEventListener('DOMContentLoaded',openPublished);

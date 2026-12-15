@@ -11,7 +11,7 @@ time{font:bold 19px monospace;color:#93f7d8}
 .hero{margin-top:7vh;border-top:4px solid #047462}
 .loaded .hero{margin-top:15px;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .loaded .hero p,.loaded .hero small,.loaded h1{display:none}
-.loaded .hero:before{content:"练习文件";font-weight:bold}
+.pick a{text-decoration:none}.pick a:last-child{background:#133347}.loaded .hero{gap:10px}.hero label.btn{background:#e2ecee;color:#17495a}.pick{margin:12px 0}
 h1,h2,h3,p{margin:8px 0 14px}
 h1{font-size:34px}
 small{color:#006c5f;font-weight:700;letter-spacing:1.5px}
