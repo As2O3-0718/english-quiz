@@ -7,6 +7,15 @@ const key='english-vocab-1';
 let state={unit:'focus',source:'all',mode:'flip',history:{}};
 try{Object.assign(state,JSON.parse(localStorage.getItem(key)))}catch{}
 const hist=state.history;
+// Old records retain only the latest spelling attempt for each card.
+for(const [id,h] of Object.entries(hist)){
+ const c=byId.get(id),r=h.spell;
+ if(!c||r?.reason!=='拼写错误'||!sameSpelling(r.answer,c.w))continue;
+ r.reason='掌握';r.misses=Math.max(0,r.misses-1);
+ if(h.required==='spell'){h.weak=false;delete h.required}
+ state.miss=state.miss.filter(k=>k!==id);
+ if(state.mode==='spell'&&state.shown&&current()?.id===id)state.correct=true;
+}
 function save(){
  try{localStorage.setItem(key,JSON.stringify(state))}catch{$('saved').textContent='浏览器未能保存，请及时导出记录'}
 }
@@ -55,8 +64,7 @@ function reveal(){
  state.shown=true;
  if(state.mode==='spell'){
   state.typed=$('answer').value.trim();
-  const clean=x=>x.toLowerCase().replaceAll('’',"'");
-  state.correct=clean(state.typed)===clean(current().w);
+  state.correct=sameSpelling(state.typed,current().w);
   grade(state.correct?'掌握':state.typed?'拼写错误':'未作答');
  }
  render();
@@ -83,7 +91,10 @@ function render(){
  $('word').textContent=spell&&!show?'':c.w;
  $('answer').hidden=!spell||show;$('answer').value=state.typed;
  $('meaning').textContent=show||state.hint?c.m:'';
- $('result').textContent=spell&&show?(state.correct?'✓ 拼写正确':'你的答案：'+(state.typed||'未填写')):'';
+ $('result').classList.toggle('pass',spell&&show&&state.correct);
+ const feedback=spell&&show&&state.correct&&state.typed.toLowerCase()!==c.w.toLowerCase()
+   ?'✓ '+state.typed+' 也正确，下方为教材拼写':'✓ 拼写正确';
+ $('result').textContent=spell&&show?(state.correct?feedback:'你的答案：'+(state.typed||'未填写')):'';
  $('context').hidden=!show;$('context').replaceChildren();
  if(show){
   const mark=document.createElement('mark');mark.textContent=c.w;

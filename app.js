@@ -89,7 +89,7 @@ async function loadQuiz(f,unit=null){
 function graded(i){
   const cells=parts[i].qs.map(({id,number,group,kind,expected},j)=>{
     const answer=state.answers[id]||'',value=clean(answer);
-    const correct=value===clean(expected)||(expected==='on'&&parts[i].qs[j-1]?.expected==='scrutiny'&&value==='of');
+    const correct=sameSpelling(value,clean(expected))||(expected==='on'&&parts[i].qs[j-1]?.expected==='scrutiny'&&value==='of');
     const note=state.notes[id]||{};
     return {id,number,group,kind,answer,expected,correct,reasons:note.reasons||[],note:note.note||''};
   });
