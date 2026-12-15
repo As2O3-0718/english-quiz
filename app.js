@@ -26,7 +26,8 @@ function timer(){
 setInterval(timer,1000);
 function begin(){if(!tick)tick=Date.now();state.startedAt??=stamp()}
 window.addEventListener('pagehide',()=>{if(state){timer();save()}});
-function decode(raw){
+function decode(raw,unit=null){
+  if(unit)return makeParts(unit.map(x=>x.text),null,null,unit);
   // Read JSON literals only. Never render or execute imported HTML.
   let data,bank;
   const match=raw.match(/const data=(\[[^\r\n]*?\]), \$=id=>/);
@@ -40,6 +41,9 @@ function decode(raw){
   if(!Array.isArray(data)||data.length!==5||data.some(v=>typeof v!=='string')||
     !data.slice(3).every(v=>v.length>100&&/^[A-Za-z0-9+/=]+$/.test(v)))throw Error();
   if(bank&&(!Array.isArray(bank)||bank.some(v=>typeof v!=='string')))throw Error();
+  return makeParts(data,bank,data.slice(3));
+}
+function makeParts(data,bank,audio,unit){
   const all=data.slice(0,3).map((text,i)=>{
     const qs=[],chunks=[];let pos=0,group=0;
     for(const m of text.matchAll(/\[([^\]]+)\]/g)){
@@ -58,20 +62,20 @@ function decode(raw){
     }
     chunks.push(text.slice(pos));
     if(!qs.length||qs.length>2000)throw Error();
-    return {qs,chunks,bank:i===2?bank:null,audio:i<2?data[3+i]:null};
+    return {qs,chunks,bank:i===2?bank:null,audio:audio?.[i],lesson:unit?.[i]};
   });
   return all;
 }
-function fresh(name){return {name,startedAt:null,seconds:0,answers:{},notes:{},submitted:[null,null,null],played:[false,false],position:[0,0]}}
+function fresh(name){return {name,startedAt:null,seconds:0,answers:{},notes:{},submitted:parts.map(()=>null),played:[false,false],position:[0,0]}}
 $('file').onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
   e.target.value='';
   history.replaceState(null,'',location.pathname);
   await loadQuiz(f);
 };
-async function loadQuiz(f){
+async function loadQuiz(f,unit=null){
   try{
-    const raw=await f.text(),parsed=decode(raw);
+    const raw=await f.text(),parsed=decode(raw,unit);
     const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw));
     const id='quiz-v1:'+Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('');
     if(state){timer();save()}
@@ -91,7 +95,7 @@ function graded(i){
   });
   const sum=arr=>arr.reduce((v,c)=>v+(c.kind==='form'?0.25:1),0);
   const right=cells.filter(c=>c.correct);
-  return {section:labels[i],submittedAt:state.submitted[i],correct:right.length,total:cells.length,
+  return {section:labels[i],title:parts[i].lesson?.title,submittedAt:state.submitted[i],correct:right.length,total:cells.length,
     score:sum(right),maxScore:sum(cells),unit:i===2?'points':'words',cells};
 }
 function select(i){
@@ -99,12 +103,14 @@ function select(i){
   players.forEach(a=>a.pause());active=i;
   Array.from($('tabs').children).forEach((b,j)=>b.classList.toggle('active',i===j));
   Array.from($('sections').children).forEach((s,j)=>s.hidden=i!==j);
-  $('review').hidden=i!==3;
-  if(i===3){review();tick=0}else if(state.startedAt&&!state.submitted[i])begin();
+  $('review').hidden=i!==parts.length;
+  if(i===parts.length){review();tick=0}else if(state.startedAt&&!state.submitted[i])begin();
   window.scrollTo(0,0);
 }
 function player(s,i){
-  const box=add(s,'div','','player'),a=new Audio('data:audio/mpeg;base64,'+parts[i].audio);
+  const box=add(s,'div','','player'),a=new Audio();
+  a.preload='metadata';
+  a.src=parts[i].lesson?.src||'data:audio/mpeg;base64,'+parts[i].audio;
   a.index=i;players.push(a);
   if(state.submitted[i]){a.controls=true;box.append(a);return}
   const b=add(box,'button',state.played[i]?'已播放':state.position[i]?'继续播放':'▶ 播放一次');
@@ -115,30 +121,34 @@ function player(s,i){
     bar.value=a.currentTime/a.duration;
     if(Math.floor(a.currentTime)!==Math.floor(state.position[i])){state.position[i]=a.currentTime;save()}
   };
+  a.onerror=()=>{if(!state.played[i]){b.disabled=false;b.textContent='重试加载音频'}};
   a.onended=()=>{state.played[i]=true;b.textContent='已播放';save()};
   a.onpause=()=>{if(!a.ended){b.disabled=false;b.textContent='继续播放'}};
   b.onclick=async()=>{
     b.disabled=true;
     try{
+      if(a.error)a.load();
       if(!a.currentTime&&state.position[i])a.currentTime=state.position[i];
       await a.play();begin();b.textContent='播放中';
-      s.querySelector('input')?.focus();
+      const first=[...s.querySelectorAll('input')].find(el=>!el.value);first?.focus({preventScroll:true});first?.scrollIntoView({block:'center'});
     }catch{b.textContent='播放失败，重试';b.disabled=false}
   };
 }
 function render(){
   tick=0;timer();players.forEach(a=>a.pause());players=[];
   $('title').textContent=state.name;$('tabs').replaceChildren();$('sections').replaceChildren();$('scope').length=1;
-  [...labels,'错误自查'].forEach((label,i)=>{
+  [...labels.slice(0,parts.length),'错误自查'].forEach((label,i)=>{
     const b=add($('tabs'),'button',label+(state.submitted[i]?' ✓':''));
-    b.disabled=i===3&&!state.submitted.some(Boolean);b.onclick=()=>select(i);
+    b.disabled=i===parts.length&&!state.submitted.some(Boolean);b.onclick=()=>select(i);
   });
   parts.forEach((part,i)=>{
     const done=state.submitted[i],s=add($('sections'),'article');
     if(done)$('scope').add(new Option(labels[i],i));
     add(s,'small','0'+(i+1)+'　 /　'+labels[i]);
-    add(s,'h2',i<2?part.qs.length+' 空 · '+(i?'连续播放':'连续填词'):(part.qs.length/2)+' 题 · 选词与词形');
+    if(part.lesson)add(s,'h3',part.lesson.title);
+    add(s,'h2',i<2?part.qs.length+' 空 · '+(i?'连续播放':part.qs.at(-1).group+' 组 · 组后停 15 秒'):(part.qs.length/2)+' 题 · 选词与词形');
     add(s,'p',done?'已交卷。可复习原文或在错误自查中标注原因。':i===2?'左框填字母，右框填原文词形。':'每空一词，连字符词算一空。空格、Tab 或回车跳到下一空。','muted');
+    if(part.lesson?.note)add(s,'p',part.lesson.note,'muted');
     if(i<2)player(s,i);
     if(part.bank){
       const bank=add(s,'div','','bank');
@@ -180,10 +190,10 @@ function render(){
         if(!confirm((left?'还有 '+left+' 空未填。':'')+'交卷后将锁定本部分，确认提交？'))return;
         timer();state.submitted[i]=stamp();save();render();
       }
-      $('scope').value=String(i);$('filter').value='wrong';select(3);
+      $('scope').value=String(i);$('filter').value='wrong';select(parts.length);
     };
   });
-  select(state.submitted.every(Boolean)?3:state.submitted.findIndex(x=>!x));save();
+  select(state.submitted.every(Boolean)?parts.length:state.submitted.findIndex(x=>!x));save();
 }
 $('reset').onclick=()=>{
   if(!confirm('将清空本机这份练习的作答和标注。需要保留请先导出 JSON。确定重做？'))return;
@@ -192,7 +202,22 @@ $('reset').onclick=()=>{
 };
 
 async function openPublished(){
-  const version=new URLSearchParams(location.search).get('quiz');
+  const params=new URLSearchParams(location.search);
+  const version=params.get('quiz');
+  const unit=params.get('unit');
+  if(Object.hasOwn(catalog,unit)){
+    $('notice').textContent='正在加载单元…';
+    $('file').disabled=true;
+    try{
+      const response=await fetch('units/u'+unit+'.json');
+      if(!response.ok)throw Error();
+      const pair=await response.json();
+      await loadQuiz({name:'U'+unit+' · 全文难词听写',text:async()=>JSON.stringify(pair)},pair);
+      if(parts.length)select(params.get('part')==='china'?1:0);
+    }catch{$('notice').textContent='无法加载该单元，请稍后重试。'}
+    finally{$('file').disabled=false}
+    return;
+  }
   const name=version==='full'?'Quiz-1215-Full.html':version==='short'?'Quiz-1215.html':null;
   if(!name)return;
   $('file').disabled=true;
@@ -206,3 +231,15 @@ async function openPublished(){
   }finally{$('file').disabled=false}
 }
 window.addEventListener('DOMContentLoaded',openPublished);
+
+for(const [unit,pair] of Object.entries(catalog)){
+  const row=add($('units'),'div','','unit');
+  add(row,'h3','U'+unit);
+  pair.forEach(({title,seconds,count},i)=>{
+    const link=add(row,'a','','lesson');
+    link.href='?unit='+unit+'&part='+(i?'china':'ted');
+    add(link,'small',labels[i]);
+    add(link,'strong',title);
+    add(link,'span',count+' 空　·　约 '+Math.ceil(seconds/60)+' 分钟　→');
+  });
+}

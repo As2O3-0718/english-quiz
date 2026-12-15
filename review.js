@@ -3,7 +3,7 @@ const submitted=()=>parts.flatMap((p,i)=>state.submitted[i]?[graded(i)]:[]);
 const marked=c=>c.reasons.length||c.note.trim();
 function summary(){
   const cells=submitted().flatMap(s=>s.cells),errors=cells.filter(c=>!c.correct);
-  $('summary').textContent='已交卷 '+submitted().length+' / 3 部分　·　错漏 '+errors.length+' 空　·　已标注 '+errors.filter(marked).length+' / '+errors.length+' 个错空';
+  $('summary').textContent='已交卷 '+submitted().length+' / '+parts.length+' 部分　·　错漏 '+errors.length+' 空　·　已标注 '+errors.filter(marked).length+' / '+errors.length+' 个错空';
 }
 function review(){
   const rows=$('rows'),scores=$('scores');
@@ -61,6 +61,6 @@ $('export').onclick=$('bottom').onclick=()=>{
     elapsedSeconds:Math.floor(state.seconds),completed:sections.length===parts.length,
     errors:errors.length,unreviewedErrors:errors.filter(c=>!marked(c)).length,sections};
   const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json;charset=utf-8'}));
-  const a=add(document.body,'a');a.href=url;a.download='quiz-review-'+Date.now()+'.json';a.click();a.remove();
+  const a=add(document.body,'a');a.href=url;a.download='quiz-review-'+(parts[0].lesson?state.name.split(' ')[0]+'-':'')+Date.now()+'.json';a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),30000);
 };

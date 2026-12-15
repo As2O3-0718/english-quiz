@@ -47,3 +47,19 @@ audio{width:100%}
 .judge b{color:#046c57}
 textarea{width:100%;font-size:15px;resize:vertical}
 @media(max-width:600px){main,header div{padding-left:12px;padding-right:12px}header div{font-size:13px}time{font-size:15px}#save{font-size:11px}.filters,.bank{position:static}button,select{padding:8px;font-size:14px}.passage{font-size:18px}input{width:131px}.toolbar strong{overflow-wrap:anywhere}}
+
+.hero{margin-top:26px}
+.return,.loaded .home{display:none}
+.loaded .return{display:inline-block;color:#0a6259;font-weight:600}
+#units{display:grid;gap:10px;margin:22px 0 30px}
+.unit{display:grid;grid-template-columns:76px 1fr 1fr;gap:10px}
+.unit h3{background:#15384b;color:#fff;display:grid;place-items:center;border-radius:12px;margin:0;font-size:22px}
+.lesson{display:grid;align-content:start;gap:4px;background:#edf7f4;color:#183549;padding:14px 18px;border-radius:12px;text-decoration:none;border:1px solid transparent}
+.lesson:last-child{background:#eff4fa}
+.lesson:hover,.lesson:focus{border-color:#088675}
+.lesson strong{font:600 18px/1.3 Georgia,serif}
+.lesson span{font-size:13px;color:#526677}
+.lesson small{font-size:12px;letter-spacing:1px}
+article h3{font:600 23px/1.3 Georgia,serif}
+input.word{scroll-margin-top:150px}
+@media(max-width:630px){.unit{grid-template-columns:46px 1fr;gap:6px}.unit h3{grid-row:span 2;font-size:17px}.lesson{padding:10px 12px}.lesson strong{font-size:16px}#units{gap:14px}.loaded .hero{font-size:14px}.hero h1{font-size:28px}}
