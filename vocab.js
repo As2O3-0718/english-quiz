@@ -1,5 +1,9 @@
 const $=id=>document.getElementById(id);
 const focusList='pivotal endeavor arduous meticulous efficacy parasites devastating prestigious paradigms propelled parasitic indelible strides effectiveness renowned pharmaceutical insatiable compound shattered perseverance'.split(' ');
+const dec20=new Set([
+ '2-0-inextricably','2-0-impediment','2-0-paramount','2-0-synaptic',
+ '1-1-expanse','1-1-arable','1-1-abundant','1-1-simultaneously','1-1-vegetation','1-1-utilization'
+]);
 const sources=['TED Talk','Listening to China'];
 const cards=bank.map(([u,s,w,m,l,r])=>({u,s,w,m,l,r,id:u+'-'+s+'-'+w}));
 const byId=new Map(cards.map(c=>[c.id,c]));
@@ -20,7 +24,8 @@ function save(){
  try{localStorage.setItem(key,JSON.stringify(state))}catch{$('saved').textContent='浏览器未能保存，请及时导出记录'}
 }
 function pool(){
- return cards.filter(c=>(state.unit==='focus'?c.u===2&&c.s===1&&focusList.includes(c.w):
+ return cards.filter(c=>(state.unit==='dec20'?dec20.has(c.id):
+ state.unit==='focus'?c.u===2&&c.s===1&&focusList.includes(c.w):
  state.unit==='weak'?hist[c.id]?.weak:state.unit==='all'||c.u==state.unit)
  &&(state.source==='all'||state.source==c.s));
 }
@@ -109,6 +114,12 @@ function render(){
  else for(const reason of ['不认识','模糊','掌握'])button(reason,()=>next(reason),reason==='掌握');
 }
 function change(unit,source,mode){
+ const url=new URL(location.href);
+ if(unit==='dec20'){
+  if(state.unit!=='dec20')source='all';
+  url.searchParams.set('group','dec20');
+ }else url.searchParams.delete('group');
+ history.replaceState(null,'',url);
  Object.assign(state,{unit,source:unit==='focus'?'all':source,mode});start();
 }
 $('voice').onclick=speak;
@@ -132,5 +143,7 @@ $('export').onclick=()=>{
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({records},null,2)],{type:'application/json'}));
  a.download='vocabulary.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
 };
-if(!state.queue||state.queue.some(k=>!byId.has(k)))start();else render();
+if(new URLSearchParams(location.search).get('group')==='dec20'&&state.unit!=='dec20'){
+ change('dec20','all',state.mode);
+}else if(!state.queue||state.queue.some(k=>!byId.has(k)))start();else render();
 
