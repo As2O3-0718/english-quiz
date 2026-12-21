@@ -6,6 +6,12 @@ const dec20=new Set([
 ]);
 const sources=['TED Talk','Listening to China'];
 const cards=bank.map(([u,s,w,m,l,r])=>({u,s,w,m,l,r,id:u+'-'+s+'-'+w}));
+for(const [w,detail] of Object.entries(ted3)){
+ const id='3-0-'+w;
+ let card=cards.find(c=>c.id===id);
+ if(!card){card={u:3,s:0,id,w};cards.push(card)}
+ Object.assign(card,{detail,m:detail.m});
+}
 const byId=new Map(cards.map(c=>[c.id,c]));
 const key='english-vocab-1';
 let state={unit:'focus',source:'all',mode:'flip',history:{}};
@@ -24,7 +30,8 @@ function save(){
  try{localStorage.setItem(key,JSON.stringify(state))}catch{$('saved').textContent='浏览器未能保存，请及时导出记录'}
 }
 function pool(){
- return cards.filter(c=>(state.unit==='dec20'?dec20.has(c.id):
+ return cards.filter(c=>(state.unit==='ted3'?!!c.detail:
+ state.unit==='dec20'?dec20.has(c.id):
  state.unit==='focus'?c.u===2&&c.s===1&&focusList.includes(c.w):
  state.unit==='weak'?hist[c.id]?.weak:state.unit==='all'||c.u==state.unit)
  &&(state.source==='all'||state.source==c.s));
@@ -41,13 +48,13 @@ function button(title,fn,primary=false){
  $('actions').append(b);
 }
 function current(){return byId.get(state.queue[state.pos])}
-function speak(){
+function speak(word){
  const c=current();if(!c)return;
  const fail=()=>{if(current()===c)$('message').textContent='设备无法播放英语语音，可先看中文提示。'};
  try{
   speechSynthesis.cancel();
-  const v=new SpeechSynthesisUtterance(c.w);
-  v.lang='en-US';v.rate=.85;v.onerror=e=>{if(!['interrupted','canceled'].includes(e.error))fail()};
+  const v=new SpeechSynthesisUtterance(word||c.w);
+  v.lang=c.detail?'en-GB':'en-US';v.rate=.85;v.onerror=e=>{if(!['interrupted','canceled'].includes(e.error))fail()};
   speechSynthesis.speak(v);
  }catch{fail()}
 }
@@ -77,7 +84,7 @@ function reveal(){
 function render(){
  save();
  const list=pool(),c=current(),n=state.queue.length,spell=state.mode==='spell',show=state.shown;
- $('unit').value=state.unit;$('source').value=state.source;$('source').disabled=state.unit==='focus';
+ $('unit').value=state.unit;$('source').value=state.source;$('source').disabled=['focus','ted3'].includes(state.unit);
  for(const mode of ['flip','spell'])$(mode).setAttribute('aria-pressed',state.mode===mode);
  $('stats').textContent='已练 '+list.filter(x=>hist[x.id]?.[state.mode]).length+' / '+list.length+'　错词 '+Object.values(hist).filter(h=>h.weak).length;
  $('actions').replaceChildren();$('card').hidden=!c;
@@ -101,7 +108,32 @@ function render(){
    ?'✓ '+state.typed+' 也正确，下方为教材拼写':'✓ 拼写正确';
  $('result').textContent=spell&&show?(state.correct?feedback:'你的答案：'+(state.typed||'未填写')):'';
  $('context').hidden=!show;$('context').replaceChildren();
- if(show){
+ const detail=c.detail;
+ const study=$('study');
+ study.hidden=!show||!detail;study.replaceChildren();
+ if(show&&detail){
+  for(const phrase of detail.phrases){
+   const line=document.createElement('div');
+   const pieces=phrase.split(new RegExp('(\\b'+c.w+'s?\\b)','ig'));
+   pieces.forEach((piece,i)=>{
+    if(i%2===0)line.append(piece);
+    else{const mark=document.createElement('mark');mark.textContent=piece;line.append(mark)}
+   });
+   $('context').append(line);
+  }
+  const head=document.createElement('strong');head.textContent='/'+detail.ipa+'/　'+detail.pos;
+  const tip=document.createElement('p');tip.textContent=detail.tip;
+  study.append(head,tip);
+  if(detail.pos.includes('[C')){
+   const legend=document.createElement('small');legend.textContent='[C] 可数　[U] 不可数　[C/U] 两种用法都有';
+   study.append(legend);
+  }
+  const pair={crises:'crisis crises',expectations:'expectation expectations',sections:'section sections',things:'thing things',notion:'notion notions'}[c.w];
+  if(pair)for(const w of pair.split(' ')){
+   const play=document.createElement('button');play.textContent='▶ '+w;
+   play.onclick=()=>speak(w);study.append(play);
+  }
+ }else if(show){
   const mark=document.createElement('mark');mark.textContent=c.w;
   $('context').append('… '+c.l+' ',mark,(/^[.,!?;:’]/.test(c.r)?'':' ')+c.r+' …');
  }
@@ -115,14 +147,14 @@ function render(){
 }
 function change(unit,source,mode){
  const url=new URL(location.href);
- if(unit==='dec20'){
-  if(state.unit!=='dec20')source='all';
-  url.searchParams.set('group','dec20');
+ if(unit==='dec20'||unit==='ted3'){
+  if(state.unit!==unit)source='all';
+  url.searchParams.set('group',unit);
  }else url.searchParams.delete('group');
  history.replaceState(null,'',url);
  Object.assign(state,{unit,source:unit==='focus'?'all':source,mode});start();
 }
-$('voice').onclick=speak;
+$('voice').onclick=()=>speak();
 $('unit').onchange=e=>change(e.target.value,state.source,state.mode);
 $('source').onchange=e=>change(state.unit,e.target.value,state.mode);
 for(const mode of ['flip','spell'])$(mode).onclick=()=>{
@@ -143,7 +175,8 @@ $('export').onclick=()=>{
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({records},null,2)],{type:'application/json'}));
  a.download='vocabulary.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
 };
-if(new URLSearchParams(location.search).get('group')==='dec20'&&state.unit!=='dec20'){
- change('dec20','all',state.mode);
+const requested=new URLSearchParams(location.search).get('group');
+if(['dec20','ted3'].includes(requested)&&state.unit!==requested){
+ change(requested,'all',state.mode);
 }else if(!state.queue||state.queue.some(k=>!byId.has(k)))start();else render();
 
