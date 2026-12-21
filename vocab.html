@@ -25,8 +25,8 @@ input{width:min(100%,350px);cursor:text;text-align:center;font-size:20px}#action
 <main>
 <div class="row"><h1>生词背诵</h1><strong id="stats"></strong></div>
 <div class="controls">
-<select id="unit" aria-label="词库"><option value="focus">U2 难词精选</option><option value="ted3">U3 TED 专项 · 35 词</option><option value="dec20">12 月 20 日精选 · 10 词</option><option value="all">全部单元</option><option value="1">Unit 1</option><option value="2">Unit 2</option><option value="3">Unit 3</option><option value="4">Unit 4</option><option value="6">Unit 6</option><option value="8">Unit 8</option><option value="weak">我的错词</option></select>
-<select id="source" aria-label="来源"><option value="all">全部来源</option><option value="0">TED Talk</option><option value="1">Listening to China</option></select>
+<select id="unit" aria-label="词库"><option value="focus">U2 难词精选</option><option value="u7read">U7 阅读专项 · 40 词</option><option value="ted3">U3 TED 专项 · 35 词</option><option value="dec20">12 月 20 日精选 · 10 词</option><option value="all">全部单元</option><option value="1">Unit 1</option><option value="2">Unit 2</option><option value="3">Unit 3</option><option value="4">Unit 4</option><option value="6">Unit 6</option><option value="8">Unit 8</option><option value="weak">我的错词</option></select>
+<select id="source" aria-label="来源"><option value="all">全部来源</option><option value="0">TED Talk</option><option value="1">Listening to China</option><option value="2">Text A 阅读</option></select>
 <button id="flip">看词回忆</button><button id="spell">听音拼写</button>
 </div>
 <article>
@@ -46,7 +46,7 @@ input{width:min(100%,350px);cursor:text;text-align:center;font-size:20px}#action
 </article>
 <footer><div class="row"><span id="saved">进度只保存在本浏览器</span><button id="export">导出记录 JSON</button></div>
 <p>每轮最多 10 张。先回忆，再核对原文用法。选「模糊」「不认识」或拼写错误的词会进入错词本，拼错的词要拼对才会移出，其余词选「掌握」即可移出。切换词库会重新组题，已评过的词保留记录。</p>
-<p>发音使用设备的英语合成语音。接受常见英美拼写，答案展示教材词形，连字符需要输入。</p></footer>
+<p>发音使用设备的英语合成语音。接受常见英美拼写，U7 阅读专项听写词条原形，翻卡查看课文词形，连字符需要输入。</p></footer>
 </main>
-<script src="lexicon.js"></script><script src="spelling.js?v=1"></script><script src="ted3.js"></script><script src="vocab.js?v=4"></script></html>
+<script src="lexicon.js"></script><script src="spelling.js?v=1"></script><script src="ted3.js"></script><script src="u7words.js"></script><script src="vocab.js?v=5"></script></html>
 
