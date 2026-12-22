@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Text A · 阅读选词填空</title>
-<style>
+<link rel="stylesheet" href="ink.css?v=2"><link rel="stylesheet" href="reading-review.css"><style>
 *{box-sizing:border-box}body{margin:0;background:#f2f6f6;color:#17374a;font:16px/1.6 system-ui,sans-serif}
 main,header div{max-width:1050px;margin:auto;padding:16px 22px}header{background:#163649;color:white}a{color:inherit;text-decoration:none}
 .row,header div{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header div{justify-content:space-between}
@@ -28,10 +28,13 @@ article .letter{width:2em;text-align:center;margin-right:4px;background:#e5f3f2}
 <div id="info"></div><h1 id="title" lang="en"></h1>
 <div>左框填 A–L，右框写原文词形。每词限用一次，两个选项多余。</div>
 <p><small>选词 1 分，词形 0.25 分，分开计分。按 Tab 前进，已用选项自动划线。</small></p>
-<div id="bank"></div><article id="passage" lang="en"></article>
+<small id="guide"></small>
+<div id="readingTools"><div id="bank"></div><div id="pens"></div></div><article id="passage" lang="en"></article>
 <h3 id="result" role="status"></h3>
 <div class="row"><button id="submit" class="primary">交卷</button><button id="shuffle">重新挖空</button><button id="next">下一组 →</button><button id="export">导出本组 JSON</button></div>
 <div id="review"></div>
 <footer id="save">每组自动保留最近一次作答，记录只存于当前浏览器。重新挖空前可先导出本组记录。</footer>
 </main>
-<script src="reading-data.js"></script><script src="spelling.js?v=1"></script><script src="reading.js"></script></html>
+<div id="inkMenu" role="toolbar" aria-label="划词标记" hidden></div>
+<dialog id="inkList" aria-label="阅读摘录"></dialog>
+<script src="reading-data.js"></script><script src="spelling.js?v=1"></script><script src="ink.js?v=2"></script><script src="reading.js?v=2"></script></html>

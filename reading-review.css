@@ -1,0 +1,18 @@
+#readingTools{position:sticky;top:0;z-index:3;background:#f2f6f6;padding:6px 0}
+#readingTools #bank{position:static;margin-bottom:6px}
+#inkList .toolbar{display:flex;justify-content:space-between;align-items:center}
+#passage .jump{font:600 13px system-ui;padding:3px 6px;margin-right:4px;vertical-align:middle}
+#passage input{scroll-margin-top:290px}
+#review details{background:white;padding:14px;border:1px solid #dbe6e7;border-radius:14px;margin:10px 0;scroll-margin-top:80px;overflow-wrap:anywhere}
+#review summary{cursor:pointer;font-weight:650}
+.compare{display:grid;grid-template-columns:auto repeat(2,minmax(0,1fr));align-items:stretch;gap:8px;margin:14px 0}
+.compare b{align-self:center}
+.compare small{display:block;font-size:13px}
+.compare button{text-align:left;overflow-wrap:anywhere;font-weight:600}
+.compare .answer{background:#f3f6fc;color:#294674}
+.compare .expected{background:#e6f6f2;color:#006860}
+.compare [aria-pressed=true]{outline:2px solid #007971}
+.editor{background:#f2f6f6;border-radius:10px;padding:12px;margin-bottom:10px}
+.editor textarea{width:100%;font:inherit;border:1px solid #c7dadd;border-radius:8px;padding:8px}
+@media(max-width:520px){#review details{padding:9px}.compare{gap:5px;font-size:14px}.compare button,#pens button{padding:6px;font-size:13px}}
+@media(max-height:540px){#readingTools{position:static}#passage input,#review details{scroll-margin-top:10px}}

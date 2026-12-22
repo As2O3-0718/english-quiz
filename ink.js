@@ -4,14 +4,16 @@ const ink=(()=>{
  const types=['不认识','不懂语境义','重点搭配'];
  const docs=[];
  let lastInput=null;
- function setup(i,section){
+ function setup(i,section,reading){
   if(!i){docs.length=0;lastInput=null}
   state.highlights??={};
   const entries=state.highlights[i]??=[];
-  const part=parts[i],done=!!state.submitted[i];
+  const part=reading||parts[i],done=reading?!!state.submittedAt:!!state.submitted[i];
+  const label=reading?.label||labels[i];
   const offsets=new Map(),gaps=[];
-  let text='';
-  part.chunks.forEach((chunk,n)=>{
+  let text=reading?.text||'';
+  if(reading)gaps.push(...reading.gaps);
+  else part.chunks.forEach((chunk,n)=>{
    offsets.set(n,text.length);
    if(typeof chunk==='string'){text+=chunk;return}
    for(const q of chunk){
@@ -34,7 +36,7 @@ const ink=(()=>{
   }
   let masked=text;
   if(!done)for(const [a,b] of [...gaps].reverse())masked=masked.slice(0,a)+'_'.repeat(b-a)+masked.slice(b);
-  doc.list=()=>entries.map(x=>({section:labels[i],title:part.lesson?.title,text:text.slice(x.start,x.end),
+  doc.list=()=>entries.map(x=>({section:label,title:part.lesson?.title,text:text.slice(x.start,x.end),
    category:types[x.type],context:context(x),note:x.note,start:x.start,end:x.end}));
   function paint(){
    for(const {el,a,b} of nodes){
@@ -138,7 +140,7 @@ const ink=(()=>{
    hide();
    const dlg=$('inkList');dlg.replaceChildren();
    const title=add(dlg,'div','','toolbar');
-   add(title,'strong',labels[i]+' · 摘录 '+entries.length);
+   add(title,'strong',label+' · 摘录 '+entries.length);
    add(title,'button','关闭').onclick=()=>dlg.close();
    if(!entries.length)add(dlg,'p','点单词或拖选短语，再选颜色。也可以先开启一支荧光笔，连续点词。');
    const list=doc.list();
@@ -158,9 +160,10 @@ const ink=(()=>{
     };
     add(line,'button','删除','light').onclick=()=>{entries.splice(entries.indexOf(x),1);commit();showList(root)};
    });
-   if(entries.length)add(dlg,'button','单独导出摘录 JSON').onclick=()=>download({quiz:state.name,highlights:doc.list()},'highlights');
+   if(entries.length)add(dlg,'button','单独导出摘录 JSON').onclick=()=>download({quiz:reading?.label||state.name,highlights:doc.list()},'highlights');
    if(!dlg.open)dlg.showModal();
   }
+  doc.toolbar=toolbar;
   doc.attach=para=>{
    const player=section.querySelector('.player');
    player.classList.add('withInk');

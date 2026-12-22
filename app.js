@@ -91,7 +91,15 @@ function graded(i){
     const answer=state.answers[id]||'',value=clean(answer);
     const correct=sameSpelling(value,clean(expected))||(expected==='on'&&parts[i].qs[j-1]?.expected==='scrutiny'&&value==='of');
     const note=state.notes[id]||{};
-    return {id,number,group,kind,answer,expected,correct,reasons:note.reasons||[],note:note.note||''};
+    const annotations=['answer','expected'].flatMap(target=>{
+      const a=note[target];
+      return a&&(a.reasons.length||a.note.trim())?[{target,word:target==='answer'?answer:expected,...a}]:[];
+    });
+    const legacy=note.reasons?.length||note.note?.trim()?{target:'unspecified',reasons:note.reasons,note:note.note}:null;
+    const all=legacy?[legacy,...annotations]:annotations;
+    return {id,number,group,kind,answer,expected,correct,annotations,legacy,
+      reasons:[...new Set(all.flatMap(a=>a.reasons))],
+      note:all.filter(a=>a.note).map(a=>(a===legacy?'旧版整空':a.target==='answer'?'你的作答':'原文答案')+' · '+(a.word||'')+' — '+a.note).join('\n')};
   });
   const sum=arr=>arr.reduce((v,c)=>v+(c.kind==='form'?0.25:1),0);
   const right=cells.filter(c=>c.correct);
