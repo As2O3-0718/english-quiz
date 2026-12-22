@@ -59,7 +59,7 @@ $('export').onclick=$('bottom').onclick=()=>{
   const sections=submitted(),errors=sections.flatMap(s=>s.cells.filter(q=>!q.correct));
   const data={version:1,quiz:state.name,quizId:key,startedAt:state.startedAt,exportedAt:stamp(),
     elapsedSeconds:Math.floor(state.seconds),completed:sections.length===parts.length,
-    errors:errors.length,unreviewedErrors:errors.filter(c=>!marked(c)).length,sections};
+    highlights:ink.all(),errors:errors.length,unreviewedErrors:errors.filter(c=>!marked(c)).length,sections};
   const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json;charset=utf-8'}));
   const a=add(document.body,'a');a.href=url;a.download='quiz-review-'+(parts[0].lesson?state.name.split(' ')[0]+'-':'')+Date.now()+'.json';a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),30000);

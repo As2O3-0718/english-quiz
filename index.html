@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; media-src 'self' data:; img-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <title>大学英语 III · 听写与阅读</title>
 <link rel="stylesheet" href="style.css?v=3">
-<header><div><b>EN / III　大学英语</b><span id="save">本地答题</span><time id="clock">00:00</time></div></header>
+<link rel="stylesheet" href="ink.css"><header><div><b>EN / III　大学英语</b><span id="save">本地答题</span><time id="clock">00:00</time></div></header>
 <main>
 <div class="hero"><small>QUIZ　 /　 PRACTICE</small><h1>单元听写</h1>
 <div class="home"><nav class="pick"><a class="btn" href="reading.html?unit=6">Text A · 阅读选词填空 →</a><a class="btn" href="vocab.html">生词背诵 · 翻卡与听写 →</a></nav>
@@ -23,13 +23,13 @@
 <div id="review" hidden>
 <div class="toolbar"><h2>错误自查</h2><button id="export">导出 JSON</button></div>
 <p id="summary"></p>
-<div id="scores"></div>
+<div id="scores"></div><div id="transcripts"></div>
 <div class="filters"><select id="scope" aria-label="选择部分"><option value="all">所有已交卷部分</option></select>
 <select id="filter" aria-label="筛选题目"><option value="wrong">全部错空</option><option value="pending">待标注错空</option><option value="all">全部空（含答对）</option><option value="marked">已标注</option></select>
 <button id="apply" class="light">刷新列表</button></div>
-<p class="muted">每空可选多个原因，也可只写备注。导出包含已交卷部分的全部空，不含音频。筛选后可刷新列表移除已处理项。</p>
+<p class="muted">每空可选多个原因，也可只写备注。导出包含已交卷部分的全部空，和荧光笔摘录，不含音频。筛选后可刷新列表移除已处理项。</p>
 <div id="rows"></div>
 <button id="bottom">导出 JSON</button>
 </div></div>
-</main>
-<script src="catalog.js?v=3"></script><script src="spelling.js?v=1"></script><script src="app.js?v=4"></script><script src="review.js?v=3"></script></html>
+</main><div id="inkMenu" hidden role="toolbar" aria-label="标记所选文字"></div><dialog id="inkList" aria-label="荧光笔摘录"></dialog>
+<script src="catalog.js?v=3"></script><script src="spelling.js?v=1"></script><script src="ink.js"></script><script src="app.js?v=5"></script><script src="review.js?v=4"></script></html>

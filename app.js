@@ -99,6 +99,7 @@ function graded(i){
     score:sum(right),maxScore:sum(cells),unit:i===2?'points':'words',cells};
 }
 function select(i){
+  ink.hide();
   if(players.some(a=>!a.paused&&!state.submitted[a.index])&&i!==active)return alert('请先听完正在播放的录音。');
   players.forEach(a=>a.pause());active=i;
   Array.from($('tabs').children).forEach((b,j)=>b.classList.toggle('active',i===j));
@@ -135,6 +136,7 @@ function player(s,i){
   };
 }
 function render(){
+  ink.hide();$('transcripts').replaceChildren();
   tick=0;timer();players.forEach(a=>a.pause());players=[];
   $('title').textContent=state.name;$('tabs').replaceChildren();$('sections').replaceChildren();$('scope').length=1;
   [...labels.slice(0,parts.length),'错误自查'].forEach((label,i)=>{
@@ -149,14 +151,21 @@ function render(){
     add(s,'h2',i<2?part.qs.length+' 空 · '+(i?'连续播放':part.qs.at(-1).group+' 组 · 组后停 15 秒'):(part.qs.length/2)+' 题 · 选词与词形');
     add(s,'p',done?'已交卷。可复习原文或在错误自查中标注原因。':i===2?'左框填字母，右框填原文词形。':'每空一词，连字符词算一空。空格、Tab 或回车跳到下一空。','muted');
     if(part.lesson?.note)add(s,'p',part.lesson.note,'muted');
-    if(i<2)player(s,i);
+    if(i<2){
+      ink.setup(i,s);
+      add(s,'p','荧光笔 · 点词或拖选短语后选颜色。也可先选颜色连续点词，再按一次关闭。点「摘录」可备注、定位或导出。','muted');
+      player(s,i);
+    }
     if(part.bank){
       const bank=add(s,'div','','bank');
       part.bank.forEach((w,j)=>add(bank,'span',String.fromCharCode(65+j)+'　'+w));
     }else if(i===2)add(s,'p','此 JSON 未带词库。请导入原练习 HTML 以显示选项。','miss');
     const para=add(s,'div','','passage'),inputs=[],result=graded(i);
-    for(const chunk of part.chunks){
-      if(typeof chunk==='string'){para.append(chunk);continue}
+    for(const [n,chunk] of part.chunks.entries()){
+      if(typeof chunk==='string'){
+        if(i<2)ink.docs[i].chunk(para,chunk,n);else para.append(chunk);
+        continue;
+      }
       const wrap=add(para,'span','',i===2?'pair':'');
       add(wrap,'span',chunk[0].group+' ','mark');
       for(const q of chunk){
@@ -168,7 +177,8 @@ function render(){
         if(done){
           input.readOnly=true;
           const ok=result.cells[q.number-1].correct;
-          input.classList.add(ok?'ok':'bad');if(!ok)add(wrap,'b',q.expected,'miss');
+          input.classList.add(ok?'ok':'bad');const correctEl=ok?input:add(wrap,'b',q.expected,'miss');
+          if(i<2)ink.docs[i].answer(correctEl,q);
         }else{
           input.oninput=()=>{begin();state.answers[q.id]=input.value;save()};
           input.onkeydown=e=>{
@@ -181,6 +191,10 @@ function render(){
         if(q.suffix)wrap.append(q.suffix);
         if(q!==chunk.at(-1))wrap.append(' ');
       }
+    }
+    if(i<2){
+      ink.docs[i].attach(para);
+      if(done)ink.docs[i].transcript($('transcripts'));
     }
     const b=add(s,'button',done?'进入自查':'提交本部分并自查');
     b.onclick=()=>{
@@ -196,7 +210,7 @@ function render(){
   select(state.submitted.every(Boolean)?parts.length:state.submitted.findIndex(x=>!x));save();
 }
 $('reset').onclick=()=>{
-  if(!confirm('将清空本机这份练习的作答和标注。需要保留请先导出 JSON。确定重做？'))return;
+  if(!confirm('将清空本机这份练习的作答和标注。包括荧光笔摘录，需要保留请先导出 JSON。确定重做？'))return;
   if(players.some(a=>!a.paused))return alert('请先结束播放。');
   state=fresh(state.name);render();
 };
