@@ -12,6 +12,7 @@ const sameSpelling = (() => {
   'coordinated co-ordinated','colour color','favourite favorite','honour honor',
   'centre center','theatre theater','travelling traveling','travelled traveled',
   'recognised recognized','organised organized','organisation organization',
+  'prioritise prioritize','prioritised prioritized','prioritisation prioritization',
   'judgement judgment','defence defense','analyse analyze','grey gray'
  ]){
   const [a,b]=pair.split(' ');
