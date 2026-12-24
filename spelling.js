@@ -13,6 +13,7 @@ const sameSpelling = (() => {
   'centre center','theatre theater','travelling traveling','travelled traveled',
   'recognised recognized','organised organized','organisation organization',
   'prioritise prioritize','prioritised prioritized','prioritisation prioritization',
+  'fully-fledged full-fledged','aesthetically esthetically',
   'judgement judgment','defence defense','analyse analyze','grey gray'
  ]){
   const [a,b]=pair.split(' ');

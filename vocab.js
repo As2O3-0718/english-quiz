@@ -18,6 +18,13 @@ for(const [w,detail] of Object.entries(u7words)){
 for(const [w,detail] of Object.entries(u8words)){
  cards.push({id:'8-2-'+w,u:8,s:2,w,m:detail.m,detail});
 }
+// Reuse existing listening IDs so earlier spelling progress stays attached.
+for(const [s,w,detail] of u6words){
+ const id='6-'+s+'-'+w;
+ let card=cards.find(c=>c.id===id);
+ if(!card){card={u:6,s,id,w};cards.push(card)}
+ Object.assign(card,{detail,m:detail.m,deck:s===2?'u6read':'u6listen'});
+}
 const byId=new Map(cards.map(c=>[c.id,c]));
 const key='english-vocab-1';
 let state={unit:'focus',source:'all',mode:'flip',history:{}};
@@ -36,7 +43,8 @@ function save(){
  try{localStorage.setItem(key,JSON.stringify(state))}catch{$('saved').textContent='浏览器未能保存，请及时导出记录'}
 }
 function pool(){
- return cards.filter(c=>(state.unit==='u7read'?c.u===7&&c.s===2:
+ return cards.filter(c=>(['u6listen','u6read'].includes(state.unit)?c.deck===state.unit:
+ state.unit==='u7read'?c.u===7&&c.s===2:
  state.unit==='u8read'?c.u===8&&c.s===2:
  state.unit==='ted3'?c.u===3&&!!c.detail:
  state.unit==='dec20'?dec20.has(c.id):
@@ -47,7 +55,8 @@ function pool(){
 function start(retry){
  const list=retry||pool().map(c=>({id:c.id,rank:(hist[c.id]?.[state.mode]?.last||0)+Math.random()}))
  .sort((a,b)=>a.rank-b.rank).map(c=>c.id);
- Object.assign(state,{queue:list.slice(0,10),pos:0,miss:[],shown:false,typed:'',hint:false});
+ const freshCount=state.unit==='u6listen'&&!retry?list.filter(id=>!hist[id]?.[state.mode]).length:0;
+ Object.assign(state,{queue:list.slice(0,Math.min(freshCount||10,10)),pos:0,miss:[],shown:false,typed:'',hint:false});
  render();
 }
 function button(title,fn,primary=false){
@@ -84,7 +93,9 @@ function reveal(){
  state.shown=true;
  if(state.mode==='spell'){
   state.typed=$('answer').value.trim();
-  state.correct=sameSpelling(state.typed,current().w);
+  state.correct=sameSpelling(state.typed,current().w)||
+   (current().w==='itsy bitsy'&&/^itsy-bitsy$/i.test(state.typed))||
+   (current().w==='fifty'&&state.typed==='50');
   grade(state.correct?'掌握':state.typed?'拼写错误':'未作答');
  }
  render();
@@ -92,7 +103,7 @@ function reveal(){
 function render(){
  save();
  const list=pool(),c=current(),n=state.queue.length,spell=state.mode==='spell',show=state.shown;
- $('unit').value=state.unit;$('source').value=state.source;$('source').disabled=['focus','ted3','u7read','u8read'].includes(state.unit);
+ $('unit').value=state.unit;$('source').value=state.source;$('source').disabled=['focus','ted3','u7read','u8read','u6listen','u6read'].includes(state.unit);
  for(const mode of ['flip','spell'])$(mode).setAttribute('aria-pressed',state.mode===mode);
  $('stats').textContent='已练 '+list.filter(x=>hist[x.id]?.[state.mode]).length+' / '+list.length+'　错词 '+Object.values(hist).filter(h=>h.weak).length;
  $('actions').replaceChildren();$('card').hidden=!c;
@@ -160,12 +171,12 @@ function render(){
 }
 function change(unit,source,mode){
  const url=new URL(location.href);
- if(['dec20','ted3','u7read','u8read'].includes(unit)){
+ if(['dec20','ted3','u7read','u8read','u6listen','u6read'].includes(unit)){
   if(state.unit!==unit)source='all';
   url.searchParams.set('group',unit);
  }else url.searchParams.delete('group');
  history.replaceState(null,'',url);
- if((source==='2'&&!['7','8','all','weak','u7read','u8read'].includes(unit))||(unit==='7'&&source!=='2'))source='all';
+ if((source==='2'&&!['6','7','8','all','weak','u7read','u8read','u6listen','u6read'].includes(unit))||(unit==='7'&&source!=='2'))source='all';
  Object.assign(state,{unit,source:unit==='focus'?'all':source,mode});start();
 }
 $('voice').onclick=()=>speak();
@@ -190,7 +201,7 @@ $('export').onclick=()=>{
  a.download='vocabulary.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
 };
 const requested=new URLSearchParams(location.search).get('group');
-if(['dec20','ted3','u7read','u8read'].includes(requested)&&state.unit!==requested){
+if(['dec20','ted3','u7read','u8read','u6listen','u6read'].includes(requested)&&state.unit!==requested){
  change(requested,'all',state.mode);
 }else if(!state.queue||state.queue.some(k=>!byId.has(k)))start();else render();
 
