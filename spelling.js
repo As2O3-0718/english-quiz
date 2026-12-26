@@ -14,6 +14,7 @@ const sameSpelling = (() => {
   'recognised recognized','organised organized','organisation organization',
   'prioritise prioritize','prioritised prioritized','prioritisation prioritization',
   'fully-fledged full-fledged','aesthetically esthetically',
+  'policy-makers policymakers','racoon raccoon','mobilised mobilized',
   'judgement judgment','defence defense','analyse analyze','grey gray'
  ]){
   const [a,b]=pair.split(' ');
